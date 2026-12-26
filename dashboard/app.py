@@ -354,33 +354,55 @@ with right:
 st.divider()
 
 
+
 # =========================
 # EARTHQUAKE MAP
 # =========================
 
 st.subheader("Peta Persebaran Gempa")
 
-fig = px.scatter_geo(
-    filtered,
-    lat="latitude",
-    lon="longitude",
-    color="magnitude",
-    size="magnitude",
-    hover_name="country",
-    hover_data=["magnitude", "depth", "time"],
-    color_continuous_scale="YlOrRd",
-    title="Lokasi Episentrum Gempa"
+map_df = filtered.copy()
+
+map_df["latitude"] = pd.to_numeric(
+    map_df["latitude"], errors="coerce"
 )
 
-fig.update_geos(
-    showland=True,
-    showcountries=True,
-    showocean=True
+map_df["longitude"] = pd.to_numeric(
+    map_df["longitude"], errors="coerce"
 )
 
-st.plotly_chart(fig, use_container_width=True)
+map_df = map_df.dropna(
+    subset=["latitude", "longitude", "magnitude"]
+)
 
-st.divider()
+map_df = map_df[
+    map_df["latitude"].between(-90, 90) &
+    map_df["longitude"].between(-180, 180)
+]
+
+if not map_df.empty:
+    fig = px.scatter_geo(
+        map_df,
+        lat="latitude",
+        lon="longitude",
+        color="magnitude",
+        size="magnitude",
+        hover_name="country",
+        hover_data=["magnitude", "depth", "time"],
+        color_continuous_scale="YlOrRd",
+        title="Lokasi Episentrum Gempa"
+    )
+
+    fig.update_geos(
+        showland=True,
+        showcountries=True,
+        showocean=True
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+else:
+    st.warning("Tidak ada koordinat gempa yang valid untuk ditampilkan.")
+
 
 
 # =========================
