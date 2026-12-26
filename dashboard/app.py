@@ -463,7 +463,6 @@ st.download_button(
 
 st.divider()
 
-
 # =========================
 # PIPELINE AUDIT
 # =========================
@@ -474,6 +473,8 @@ try:
     audit_df = load_audit()
 
     if not audit_df.empty:
+        st.success(f"Berhasil memuat {len(audit_df)} riwayat pipeline.")
+
         st.dataframe(
             audit_df,
             use_container_width=True,
@@ -483,13 +484,12 @@ try:
         st.info("Belum ada riwayat pipeline.")
 
 except Exception as e:
-    st.warning(
-        "Riwayat pipeline belum dapat ditampilkan. "
-        "Periksa izin SELECT tabel etl_audit."
-    )
+    st.error("Gagal mengambil riwayat pipeline.")
+    st.code(str(e))
 
 st.caption(
     "Data source: USGS Earthquake API | "
     "Database: Supabase PostgreSQL | "
     "Dashboard: Streamlit"
 )
+
