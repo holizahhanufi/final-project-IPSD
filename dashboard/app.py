@@ -353,8 +353,6 @@ with right:
 
 st.divider()
 
-
-
 # =========================
 # EARTHQUAKE MAP
 # =========================
@@ -371,6 +369,10 @@ map_df["longitude"] = pd.to_numeric(
     map_df["longitude"], errors="coerce"
 )
 
+map_df["magnitude"] = pd.to_numeric(
+    map_df["magnitude"], errors="coerce"
+)
+
 map_df = map_df.dropna(
     subset=["latitude", "longitude", "magnitude"]
 )
@@ -381,12 +383,16 @@ map_df = map_df[
 ]
 
 if not map_df.empty:
+    # Ukuran titik dibuat positif
+    map_df["map_size"] = map_df["magnitude"].clip(lower=0.1)
+
     fig = px.scatter_geo(
         map_df,
         lat="latitude",
         lon="longitude",
         color="magnitude",
-        size="magnitude",
+        size="map_size",
+        size_max=12,
         hover_name="country",
         hover_data=["magnitude", "depth", "time"],
         color_continuous_scale="YlOrRd",
